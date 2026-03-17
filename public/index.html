@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; background-color: #f4f4f9; padding: 50px; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0px 4px 10px rgba(0,0,0,0.1); display: inline-block; max-width: 400px; }
+        input { padding: 10px; width: 70%; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 5px;}
+        button { padding: 10px 20px; background-color: #28a745; color: white; border: none; cursor: pointer; border-radius: 5px; }
+        img { max-width: 100%; border-radius: 10px; margin-top: 15px; }
+        .error { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Dashboard Oraș</h2>
+        <input type="text" id="cityInput" placeholder="Introdu un oraș (ex: Paris)">
+        <br>
+        <button onclick="getDashboard()">Caută</button>
+
+        <div id="result" style="display:none; margin-top: 20px;">
+            <h3 id="cityName"></h3>
+            <p><strong>Temperatura:</strong> <span id="temp"></span> °C</p>
+            <p><strong>Vremea:</strong> <span id="desc"></span></p>
+            <img id="cityImage" src="" alt="City Image">
+        </div>
+        <p id="errorMsg" class="error" style="display:none;"></p>
+    </div>
+
+    <script>
+        async function getDashboard() {
+            const city = document.getElementById('cityInput').value;
+            const resultDiv = document.getElementById('result');
+            const errorMsg = document.getElementById('errorMsg');
+
+            resultDiv.style.display = 'none';
+            errorMsg.style.display = 'none';
+
+            if(!city) return alert("Te rog introdu un oraș!");
+
+            try {
+                // Facem request către backend-ul nostru (Tema 2)
+                const response = await fetch(`/api/dashboard/${city}`);
+                const data = await response.json();
+
+                if (!response.ok) throw new Error(data.error);
+
+                document.getElementById('cityName').innerText = data.city;
+                document.getElementById('temp').innerText = data.temperature;
+                document.getElementById('desc').innerText = data.description;
+                document.getElementById('cityImage').src = data.imageUrl;
+
+                resultDiv.style.display = 'block';
+            } catch (err) {
+                errorMsg.innerText = err.message;
+                errorMsg.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
